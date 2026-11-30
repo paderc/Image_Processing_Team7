@@ -158,9 +158,9 @@ inline constexpr Modifier_Info Enlargement_Info{
     &make_modifier<Enlargement_Modifier>
 };
 inline constexpr Modifier_Info PowerTwoThird_Info{
-	3,
+	4,
 	"--hpower",
-	"[filename] [g_min] [g_max]",
+	"[filename] [g_min] [g_max] [By intensity (T/F)]",
 	"Applies power two-thirds histogram modification with specified g_min and g_max values",
 	&make_modifier<PowerTwoThird>
 };
