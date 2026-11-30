@@ -12,40 +12,40 @@ unsigned char RED[3] = { 255, 0, 0 };
 constexpr int ARROW_OFFSET = 30;
 
 namespace {
-void drawAxesAndLabels(
-	CImg<unsigned char>& chart,
-	int left, int right, int top, int bottom,
-	int plot_x, int plot_y,
-	unsigned int max_count,
-	const unsigned char* data_color)
-{
-	chart.draw_line<unsigned char>(left, bottom, left, top, data_color);
-	chart.draw_line<unsigned char>(left, bottom, right, bottom, data_color);
+	void drawAxesAndLabels(
+		CImg<unsigned char>& chart,
+		int left, int right, int top, int bottom,
+		int plot_x, int plot_y,
+		unsigned int max_count,
+		const unsigned char* data_color)
+	{
+		chart.draw_line<unsigned char>(left, bottom, left, top, data_color);
+		chart.draw_line<unsigned char>(left, bottom, right, bottom, data_color);
 
-	const unsigned int font_h = 16;
+		const unsigned int font_h = 16;
 
-	const int x_ticks[5] = { 0, 64, 128, 192, 255 };
-	for (int bin : x_ticks) {
-		int tx = left + (bin * plot_x) / 256;
-		chart.draw_line<unsigned char>(tx, bottom, tx, bottom + 5, data_color);
-		std::string lbl = std::to_string(bin);
-		int text_w = static_cast<int>(lbl.size()) * 8;
-		chart.draw_text(tx - text_w / 2, bottom + 9, lbl.c_str(), data_color, 0, 1.0f, font_h);
+		const int x_ticks[5] = { 0, 64, 128, 192, 255 };
+		for (int bin : x_ticks) {
+			int tx = left + (bin * plot_x) / 256;
+			chart.draw_line<unsigned char>(tx, bottom, tx, bottom + 5, data_color);
+			std::string lbl = std::to_string(bin);
+			int text_w = static_cast<int>(lbl.size()) * 8;
+			chart.draw_text(tx - text_w / 2, bottom + 9, lbl.c_str(), data_color, 0, 1.0f, font_h);
+		}
+		chart.draw_text(left + plot_x / 2 - 36, bottom + 30, "Intensity", data_color, 0, 1.0f, font_h);
+
+		const unsigned int y_vals[3] = { 0u, max_count / 2u, max_count };
+		const int y_pos[3] = { bottom, bottom - plot_y / 2, bottom - plot_y };
+		for (int idx = 0; idx < 3; ++idx) {
+			int ty = y_pos[idx];
+			chart.draw_line<unsigned char>(left - 5, ty, left, ty, data_color);
+			std::string lbl = std::to_string(y_vals[idx]);
+			int text_w = static_cast<int>(lbl.size()) * 8;
+			int lx = std::max(4, left - 9 - text_w);
+			chart.draw_text(lx, ty - static_cast<int>(font_h / 2), lbl.c_str(), data_color, 0, 1.0f, font_h);
+		}
+		chart.draw_text(std::max(4, left - 24), top - 22, "Count", data_color, 0, 1.0f, font_h);
 	}
-	chart.draw_text(left + plot_x / 2 - 36, bottom + 30, "Intensity", data_color, 0, 1.0f, font_h);
-
-	const unsigned int y_vals[3] = { 0u, max_count / 2u, max_count };
-	const int y_pos[3] = { bottom, bottom - plot_y / 2, bottom - plot_y };
-	for (int idx = 0; idx < 3; ++idx) {
-		int ty = y_pos[idx];
-		chart.draw_line<unsigned char>(left - 5, ty, left, ty, data_color);
-		std::string lbl = std::to_string(y_vals[idx]);
-		int text_w = static_cast<int>(lbl.size()) * 8;
-		int lx = std::max(4, left - 9 - text_w);
-		chart.draw_text(lx, ty - static_cast<int>(font_h / 2), lbl.c_str(), data_color, 0, 1.0f, font_h);
-	}
-	chart.draw_text(std::max(4, left - 24), top - 22, "Count", data_color, 0, 1.0f, font_h);
-}
 }
 
 void Intensity_Data::fill_data() {
@@ -72,17 +72,22 @@ void Luminance_Data::fill_data() {
 	constexpr float R_WEIGHT = 0.2126f;
 	constexpr float G_WEIGHT = 0.7152f;
 	constexpr float B_WEIGHT = 0.0722f;
+	const int spectrum = image.spectrum();
 
 	for (int y = 0; y < image.height(); y++) {
 		for (int x = 0; x < image.width(); x++) {
 			float lum = 0;
-			for (int k = 0; k < image.spectrum(); k++) {
-				lum += image.atXYZC(x, y, 0, k);
-				if (image.spectrum() == 3) {
-					if (k == 0) lum *= R_WEIGHT;
-					else if (k == 1) lum *= G_WEIGHT;
-					else if (k == 2) lum *= B_WEIGHT;
+			if (spectrum > 2) {
+				float curr = R_WEIGHT * image(x, y, 0, 0) + G_WEIGHT * image(x, y, 0, 1) + B_WEIGHT * image(x, y, 0, 2);
+				if (spectrum == 4) curr *= image(x, y, 0, 3);
+				lum += curr;
+			}
+			else {
+				float curr = 0;
+				cimg_forC(image, c) {
+					lum += c;
 				}
+				lum += curr / spectrum;
 			}
 			unsigned char luminance = static_cast<unsigned char>(lum);
 			occurences.at(luminance)++;
