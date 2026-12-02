@@ -132,7 +132,7 @@ void handle_args(int argc, char* argv[]) {
 
 int main(int argc, char* argv[]) {
 	
-	/*
+
 	try {
 		handle_args(argc, argv);
 	}
@@ -141,5 +141,4 @@ int main(int argc, char* argv[]) {
 		return 1;
 	}
 	return 0;
-	*/
 }

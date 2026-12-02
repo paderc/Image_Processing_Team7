@@ -1,12 +1,15 @@
 #pragma once
-#include "Point_Modifier.h"
+#include "Modifier.h"
 
-class Flood_Fill : public Point_Modifier
+class Flood_Fill : public Modifier
 {
 public:
-	Flood_Fill(char* argv[]) : Point_Modifier(argv){}
-private:
+	Flood_Fill(char* argv[]) : Modifier(argv), px(0), py(0){
+		init();
+	}
 	void modify_inherited() override;
+private:
+	void init();
 	int px;
 	int py;
 };

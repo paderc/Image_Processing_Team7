@@ -1,6 +1,27 @@
 #include "Flood_Fill.h"
 #include <stdexcept>
 
+void Flood_Fill::init() {
+	CImgDisplay display(image, "Point selection");
+
+	size_t w = image.width();
+	size_t h = image.height();
+
+	while (!display.is_closed()) {
+		display.wait();
+		
+		//LMB
+		if (display.button() & 1) {
+			px = display.mouse_x();
+			py = display.mouse_y();
+			if (px > 0 && px < w - 1 && py > 0 && py < h - 1) display.close();
+		}
+		if (display.is_keyESC()) {
+			display.close();
+			throw EXCEPTION_NONCONTINUABLE;
+		}
+	}
+}
 
 void Flood_Fill::modify_inherited() {
 	const int w = image.width(), h = image.height();

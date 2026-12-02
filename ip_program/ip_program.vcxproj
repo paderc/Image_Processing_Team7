@@ -177,7 +177,6 @@
     <ClCompile Include="Measurers\Variance.cpp" />
     <ClCompile Include="Measurers\Standard_Deviation.cpp" />
     <ClCompile Include="Measurers\Variation_Coefficient_I.cpp" />
-    <ClCompile Include="Modifiers\Point_Modifier.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Kernel\Kernel.h" />
@@ -215,7 +214,6 @@
     <ClInclude Include="Measurers\Variance.h" />
     <ClInclude Include="Measurers\Standard_Deviation.h" />
     <ClInclude Include="Measurers\Variation_Coefficient_I.h" />
-    <ClInclude Include="Modifiers\Point_Modifier.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
