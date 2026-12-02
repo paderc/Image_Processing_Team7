@@ -2,7 +2,7 @@
 
 void Noise_Maker::modify_inherited() {
 	unsigned constexpr MAX_HARSHNESS = 10u;
-	harshness = clamp(harshness, 0u, MAX_HARSHNESS);
+	harshness = std::clamp(harshness, 0u, MAX_HARSHNESS);
 	
 	using pixel_type = decltype(image)::value_type;
 	unsigned colors = image.spectrum();

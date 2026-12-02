@@ -7,11 +7,11 @@ public:
         : Modifier(argv),
         width(image.width()),
         height(image.height()),
-        m(stoi(argv[3])),
-        n(stoi(argv[4])) 
+        m(std::stoi(argv[3])),
+        n(std::stoi(argv[4]))
     {
-        m = clamp(m, 0, 13);
-        n = clamp(n, 0, 13);
+        m = std::clamp(m, 0, 13);
+        n = std::clamp(n, 0, 13);
     }
 
     void modify_inherited() override;

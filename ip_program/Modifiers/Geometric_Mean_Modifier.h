@@ -8,11 +8,11 @@ public:
 		Modifier(argv),
 		width(image.width()),
 		height(image.height()),
-		m(stoi(argv[3])),
-		n(stoi(argv[4]))
+		m(std::stoi(argv[3])),
+		n(std::stoi(argv[4]))
 	{
-		m = clamp(m, 0, 13);
-		n = clamp(n, 0, 13);
+		m = std::clamp(m, 0, 13);
+		n = std::clamp(n, 0, 13);
 	}
 private:
 	int width;
@@ -20,5 +20,5 @@ private:
 	int m;
 	int n;
 	void modify_inherited() override;
-	string make_name(string_view base_name, string_view extension) override;
+	std::string make_name(std::string_view base_name, std::string_view extension) override;
 };

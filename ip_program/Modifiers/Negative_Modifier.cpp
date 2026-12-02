@@ -10,7 +10,7 @@ void Negative_Modifier::modify_inherited() {
 	pixel_type lut[color_range];
 	for (int i = 0; i < color_range ; i++) {
 		int val = 255 - i;
-		lut[i] = clamp(val, 0, allowed_values);
+		lut[i] = std::clamp(val, 0, allowed_values);
 	}
 
 	cimg_for(image, ptr, pixel_type) {

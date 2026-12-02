@@ -7,7 +7,7 @@ public:
 	unsigned width;
 	unsigned height;
 	double factor;
-	Shrinking_Modifier(char* argv[]) : Modifier(argv), width(image.width()), height(image.height()), factor(stod(argv[3])) {}
+	Shrinking_Modifier(char* argv[]) : Modifier(argv), width(image.width()), height(image.height()), factor(std::stod(argv[3])) {}
 
 	void modify_inherited() override;
 };

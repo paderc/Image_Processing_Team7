@@ -52,6 +52,6 @@ void Geometric_Mean_Modifier::modify_inherited() {
     image = std::move(output);
 }
 
-string Geometric_Mean_Modifier::make_name(string_view base_name, string_view extension) {
-	return string(base_name).append("_gmean_").append(to_string(m)).append("_").append(to_string(n)).append(extension);
+std::string Geometric_Mean_Modifier::make_name(std::string_view base_name, std::string_view extension) {
+	return std::string(base_name).append("_gmean_").append(std::to_string(m)).append("_").append(std::to_string(n)).append(extension);
 }

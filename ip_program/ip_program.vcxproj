@@ -143,6 +143,7 @@
     <Image Include="monkey.bmp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Kernel\Kernel.cpp" />
     <ClCompile Include="Measurers\Asymmetry_Coefficient.cpp" />
     <ClCompile Include="Histograms\Histogram_Data.cpp" />
     <ClCompile Include="Histograms\Histogram.cpp" />
@@ -163,6 +164,7 @@
     <ClCompile Include="Modifiers\Contrast_Modifier.cpp" />
     <ClCompile Include="Modifiers\Enlargement_Modifier.cpp" />
     <ClCompile Include="Modifiers\Extraction_Details_I.cpp" />
+    <ClCompile Include="Modifiers\Flood_Fill.cpp" />
     <ClCompile Include="Modifiers\Geometric_Mean_Modifier.cpp" />
     <ClCompile Include="Modifiers\Median_Modifier.cpp" />
     <ClCompile Include="Modifiers\Modifier.cpp" />
@@ -175,8 +177,10 @@
     <ClCompile Include="Measurers\Variance.cpp" />
     <ClCompile Include="Measurers\Standard_Deviation.cpp" />
     <ClCompile Include="Measurers\Variation_Coefficient_I.cpp" />
+    <ClCompile Include="Modifiers\Point_Modifier.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Kernel\Kernel.h" />
     <ClInclude Include="Measurers\Asymmetry_Coefficient.h" />
     <ClInclude Include="CImg.h" />
     <ClInclude Include="Histograms\Histogram_Data.h" />
@@ -198,6 +202,7 @@
     <ClInclude Include="Modifiers\Contrast_Modifier.h" />
     <ClInclude Include="Modifiers\Enlargement_Modifier.h" />
     <ClInclude Include="Modifiers\Extraction_Details_I.h" />
+    <ClInclude Include="Modifiers\Flood_Fill.h" />
     <ClInclude Include="Modifiers\Geometric_Mean_Modifier.h" />
     <ClInclude Include="Modifiers\Median_Modifier.h" />
     <ClInclude Include="Modifiers\Modifier.h" />
@@ -210,6 +215,7 @@
     <ClInclude Include="Measurers\Variance.h" />
     <ClInclude Include="Measurers\Standard_Deviation.h" />
     <ClInclude Include="Measurers\Variation_Coefficient_I.h" />
+    <ClInclude Include="Modifiers\Point_Modifier.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
