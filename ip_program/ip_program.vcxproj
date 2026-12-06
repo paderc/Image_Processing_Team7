@@ -175,6 +175,16 @@
     <ClCompile Include="Measurers\Variance.cpp" />
     <ClCompile Include="Measurers\Standard_Deviation.cpp" />
     <ClCompile Include="Measurers\Variation_Coefficient_I.cpp" />
+    <ClCompile Include="Morphology\Dilation.cpp" />
+    <ClCompile Include="Morphology\Erosion.cpp" />
+    <ClCompile Include="Morphology\Opening.cpp" />
+    <ClCompile Include="Morphology\Closing.cpp" />
+    <ClCompile Include="Morphology\Hit_Or_Miss.cpp" />
+    <ClCompile Include="Morphology\Connected_Component.cpp" />
+    <ClCompile Include="Morphology\Structural_Element.cpp" />
+    <ClCompile Include="Morphology\Binary_Mask.cpp" />
+    <ClCompile Include="Segmentation\Region_Growing.cpp" />
+    <ClCompile Include="Morphology_Segmentation_Commands.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Measurers\Asymmetry_Coefficient.h" />
@@ -210,6 +220,18 @@
     <ClInclude Include="Measurers\Variance.h" />
     <ClInclude Include="Measurers\Standard_Deviation.h" />
     <ClInclude Include="Measurers\Variation_Coefficient_I.h" />
+    <ClInclude Include="Morphology\Morphology_Detail.h" />
+    <ClInclude Include="Morphology\Morphology.h" />
+    <ClInclude Include="Morphology\Binary_Mask.h" />
+    <ClInclude Include="Morphology\Dilation.h" />
+    <ClInclude Include="Morphology\Erosion.h" />
+    <ClInclude Include="Morphology\Opening.h" />
+    <ClInclude Include="Morphology\Closing.h" />
+    <ClInclude Include="Morphology\Hit_Or_Miss.h" />
+    <ClInclude Include="Morphology\Connected_Component.h" />
+    <ClInclude Include="Morphology\Structural_Element.h" />
+    <ClInclude Include="Segmentation\Region_Growing.h" />
+    <ClInclude Include="Morphology_Segmentation_Commands.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
