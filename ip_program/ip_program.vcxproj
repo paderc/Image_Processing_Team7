@@ -185,6 +185,8 @@
     <ClCompile Include="Morphology\Binary_Mask.cpp" />
     <ClCompile Include="Segmentation\Region_Growing.cpp" />
     <ClCompile Include="Morphology_Segmentation_Commands.cpp" />
+    <ClCompile Include="Frequency_Filtering\Frequency_Filtering.cpp" />
+    <ClCompile Include="Frequency_Filtering\Frequency_Filtering_Cli.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Measurers\Asymmetry_Coefficient.h" />
@@ -232,6 +234,8 @@
     <ClInclude Include="Morphology\Structural_Element.h" />
     <ClInclude Include="Segmentation\Region_Growing.h" />
     <ClInclude Include="Morphology_Segmentation_Commands.h" />
+    <ClInclude Include="Frequency_Filtering\Frequency_Filtering.h" />
+    <ClInclude Include="Frequency_Filtering\Frequency_Filtering_Cli.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

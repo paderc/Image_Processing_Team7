@@ -7,6 +7,7 @@
 #include "Histograms/Histogram.h"
 #include "Histograms/Histogram_Data.h"
 #include "Morphology_Segmentation_Commands.h"
+#include "Frequency_Filtering/Frequency_Filtering_Cli.h"
 
 using namespace std;
 using namespace cimg_library;
@@ -39,6 +40,7 @@ void print_help() {
 		cout << cmd.name << "  -  " << cmd.description << endl;
 	}
 	task3::print_command_help();
+	frequency_filtering::print_command_help();
 	cout << Green << "---" << Reset << endl;
 }
 
@@ -134,7 +136,7 @@ void handle_args(int argc, char* argv[]) {
 
 int main(int argc, char* argv[]) {
 	try {
-		if (!task3::try_command(argc, argv)) {
+		if (!task3::try_command(argc, argv) && !frequency_filtering::try_command(argc, argv)) {
 			handle_args(argc, argv);
 		}
 	}
