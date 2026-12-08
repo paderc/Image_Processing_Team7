@@ -3,10 +3,12 @@
 #include <string_view>
 #include <iostream>
 
+class Region_Growing;
 #include "../Kernel/Kernel.h"
 #include "../CImg.h"
 
 using namespace cimg_library;
+
 
 class Modifier
 {
@@ -35,10 +37,6 @@ public:
 
 	virtual void modify(bool timer, bool verbose);
 
-	virtual CImg<bool> quantise() final;
-	virtual CImg<bool> intersect(CImg<bool>& img1, CImg<bool>& img2, bool fg_color) final;
-	virtual CImg<bool> complement(CImg<bool>& image) final;
-	virtual CImg<bool> dilation(CImg<bool>& image, Kernel& kernel, bool fg_color) final;
 	
 	virtual ~Modifier() = default;
 };

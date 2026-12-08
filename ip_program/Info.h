@@ -22,6 +22,7 @@
 #include "Modifiers/Extraction_Details_I.h"
 #include "Modifiers/Roberts_II_Modifier.h"
 #include "Modifiers/Flood_Fill.h"
+#include "Modifiers/Region_Growing.h"
 
 #include "Comparators/Mean_Square_Error.h"
 #include "Comparators/Peak_Mean_Square_Error.h"
@@ -186,6 +187,15 @@ inline constexpr Modifier_Info Flood_Fill_Info{
     "Flood fills the region from selected point",
     &make_modifier<Flood_Fill>
 };
+inline constexpr Modifier_Info Region_Growing_Info{
+    1,
+    "--rgrow",
+    "[filename]",
+    "Finds regions across the whole image",
+    &make_modifier<Region_Growing>
+};
+
+
 
 inline constexpr Comparator_Info Mean_Square_Error_Info{
     2,
@@ -296,7 +306,8 @@ inline constexpr array ALL_MODIFIERS{
 	PowerTwoThird_Info,
 	Extraction_Details_I_Info,
 	Roberts_II_Info,
-    Flood_Fill_Info
+    Flood_Fill_Info,
+    Region_Growing_Info
 };
 inline constexpr array ALL_COMPARATORS{
     Mean_Square_Error_Info,
