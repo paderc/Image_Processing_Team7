@@ -3,17 +3,24 @@
 #include "Modifier.h"
 #include <stdexcept>
 #include <vector>
+#include <cmath>
+#include <algorithm>
 using namespace cimg_library;
 
 namespace Morph {
 	CImg<bool> quantise_to_bw(CImg<unsigned char>& img) {
+
+		int spectrum = img.spectrum();
 		CImg<bool> out(img.width(), img.height(), 1, 1, 0);
 		cimg_forXY(img, x, y) {
-			double sum = 0;
-			for (int c = 0; c < img.spectrum(); c++) {
-				sum += img(x, y);
+			if (spectrum == 1) out(x, y) = img(x, y) > 127;
+			else if (spectrum == 3) {
+				double sum = 0;
+				for (int c = 0; c < spectrum; c++) {
+					sum += img(x, y, 0, c);
+				}
+				if (sum / 3 > 127) out(x, y) = 1;
 			}
-			if (sum / 3 > 127) out(x, y) = 1;
 		}
 		return out;
 	}
@@ -41,29 +48,15 @@ namespace Morph {
 		}
 		return output;
 	}
-	CImg<bool> dilation_bw(CImg<bool>& image, Kernel& kernel) {
-		return dilation_bw(image, kernel, -1, -1, -1);
-	}
-	CImg<bool> dilation_bw(CImg<bool>& image, Kernel& kernel, int px, int py, int radius_percent) {
-		
-		size_t w = image.width();
-		size_t h = image.height();
-
-		bool should_rgrow = !(px == -1 || py == -1 || radius_percent < 0);
-		bool fg_color = image(px, py);
-		
-		Kernel flood_kernel = Kernel(3, 1);
+	CImg<bool> dilation_bw(CImg<bool>& image, Kernel& kernel, bool fg_color) {
+		int w = image.width();
+		int h = image.height();
 		CImg<bool> output(w, h, 1, 1, !fg_color);
 
-		auto should_seek_region = [&](int x, int y) {
-			static int radius_squared = std::pow(std::max(w, h) * double(radius_percent) / 100, 2);
-			return radius_squared < std::pow(px - x, 2) + std::pow(py - y, 2);
-			};
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
-				Kernel* iter_kernel = should_rgrow ? (should_seek_region(x, y) ? &kernel : &flood_kernel) : &kernel;
 
-				for (KPoint p : iter_kernel->points) {
+				for (KPoint &p : kernel.points) {
 					int nx = x - p.x;
 					int ny = y - p.y;
 					if (nx < 0 || nx > w - 1 || ny < 0 || ny > h - 1) continue;
@@ -76,5 +69,70 @@ namespace Morph {
 			}
 		}
 		return output;
+	}
+	CImg<bool> erosion_bw(CImg<bool>& image, Kernel& kernel, bool fg_color) {
+		int w = image.width();
+		int h = image.height();
+		CImg<bool> output(image);
+
+		for (int y = 0; y < h; y++) {
+			for (int x = 0; x < w; x++) {
+
+				for (KPoint& p : kernel.points) {
+					int nx = x - p.x;
+					int ny = y - p.y;
+					if (nx < 0 || nx > w - 1 || ny < 0 || ny > h - 1) continue;
+
+					if (p.val == 1 && image(nx, ny) == fg_color) {
+						output(x, y) = !fg_color;
+						break;
+					}
+				}
+			}
+		}
+		return output;
+	}
+	CImg<bool> hmt_bw(CImg<bool>& image, Kernel& kernel, bool fg_color) {
+		int w = image.width();
+		int h = image.height();
+		CImg<bool> output(w, h, 1, 1, !fg_color);
+
+		for (int y = 0; y < h; y++) {
+			for (int x = 0; x < w; x++) {
+				bool hit = true;
+				for (KPoint& p : kernel.points) {
+					int nx = x - p.x;
+					int ny = y - p.y;
+					if (nx < 0 || nx > w - 1 || ny < 0 || ny > h - 1) continue;
+					if (p.val == 2) continue;
+					if (p.val == 1 && image(nx, ny) != fg_color) {
+						hit = false;
+						break;
+					}
+					if (p.val == 0 && image(nx, ny) != !fg_color) {
+						hit = false;
+						break;
+					}
+				}
+				if (hit) {
+					for (KPoint& p : kernel.points) {
+						if (p.val != 2) {
+							int nx = x - p.x;
+							int ny = y - p.y;
+							output(nx, ny) = p.val;
+						}
+					}
+				}
+			}
+		}
+		return output;
+	}
+	CImg<bool> opening_bw(CImg<bool>& image, Kernel& kernel, bool fg_color) {
+		image = dilation_bw(image, kernel, fg_color);
+		image = erosion_bw(image, kernel, fg_color);
+	}
+	CImg<bool> closing_bw(CImg<bool>& image, Kernel& kernel, bool fg_color) {
+		image = erosion_bw(image, kernel, fg_color);
+		image = dilation_bw(image, kernel, fg_color);
 	}
 }

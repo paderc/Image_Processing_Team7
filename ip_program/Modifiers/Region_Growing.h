@@ -13,10 +13,12 @@ public:
 	int py;
 	int radius_percent = 30;
 	int kernel_rect_size = 3;
+	int tolerance = 0;
 	Kernel flood_kernel;
 	Kernel kernel;
 private:
-	CImg<unsigned char> mod_bw(CImg<unsigned char>& img);
+	CImg<unsigned char> as_orange(CImg<unsigned char>& grayscale, CImg<bool>& mask);
+	CImg<bool> mod_bw();
 	void open_editor();
 };
 

@@ -9,7 +9,7 @@ public:
 	};
 	void modify_inherited() override;
 private:
-	CImg<unsigned char> mod(CImg<unsigned char>& img);
+	CImg<unsigned char> mod();
 	void open_editor();
 	int px;
 	int py;

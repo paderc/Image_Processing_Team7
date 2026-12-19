@@ -7,10 +7,13 @@ namespace {
 	}
 }
 void Flood_Fill::open_editor() {
-	CImgDisplay display(image, "Point selection");
-	print_controls();
 	const int w = image.width();
 	const int h = image.height();
+	CImg<unsigned char> result(w, h, 1, 1, 0);
+	CImgList list(image, result);
+	CImgDisplay display(list, "Point selection");
+	print_controls();
+	
 	const int max_size = std::min(w, h);
 	int kernel_rect_size = 3;
 
@@ -38,6 +41,7 @@ void Flood_Fill::open_editor() {
 			update_title();
 		}
 
+
 		// LMB
 		const bool down = (display.button() & 1) != 0;
 		if (down && !was_down) {
@@ -46,8 +50,9 @@ void Flood_Fill::open_editor() {
 			if (mx > 0 && mx < w - 1 && my > 0 && my < h - 1) {
 				px = mx;
 				py = my;
-				CImg<unsigned char> res = mod(image);
-				res.save(filename.c_str());
+				result = CImg<unsigned char>(mod() * 255);
+				list[1] = result;
+				display.display(list);
 				std::cout << "Saved fill for (" << px << ", " << py << ")" << std::endl;
 			}
 		}
@@ -59,13 +64,13 @@ void Flood_Fill::open_editor() {
 		}
 	}
 }
-CImg<unsigned char> Flood_Fill::mod(CImg<unsigned char>& img) {
-	const int w = img.width(), h = img.height();
+CImg<unsigned char> Flood_Fill::mod() {
+	const int w = image.width(), h = image.height();
 	CImg<bool> temp = Morph::quantise_to_bw(image);
 
 	if (px < 0 || px >= w || py < 0 || py >= h) throw std::runtime_error("Seed point is outside the image");
 
-	bool region_color = img(px, py);
+	bool region_color = temp(px, py);
 
 	CImg<bool> x(w, h, 1, 1, !region_color);
 	x(px, py) = region_color;
@@ -73,12 +78,12 @@ CImg<unsigned char> Flood_Fill::mod(CImg<unsigned char>& img) {
 	CImg<bool> prev_x;
 	do {
 		prev_x = x;
-		x = Morph::dilation_bw(x, kernel);
+		x = Morph::dilation_bw(x, kernel, region_color);
 		x = Morph::intersect_bw(x, temp, region_color);
 	} while (!std::equal(x.begin(), x.end(), prev_x.begin()));
 	
 	return CImg<unsigned char>(x) * 255;
 }
 void Flood_Fill::modify_inherited() {
-	image = mod(image);
+	image = mod();
 }
