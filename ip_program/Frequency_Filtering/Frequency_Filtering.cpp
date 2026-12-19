@@ -195,20 +195,11 @@ void visitMask(std::size_t width, std::size_t height, Filter filter,
                const FilterParameters& parameters, Apply apply)
 {
     if (filter == Filter::PhaseShift) {
-        const double shiftX = std::remainder(static_cast<double>(parameters.l),
-                                             static_cast<double>(width));
-        const double shiftY = std::remainder(static_cast<double>(parameters.k),
-                                             static_cast<double>(height));
-        Coefficients rowPhase(width);
-        for (std::size_t column = 0; column < width; ++column) {
-            const double cycles = signedFrequency(column, width) * shiftX / static_cast<double>(width);
-            rowPhase[column] = std::polar(1.0, -2.0 * pi * std::remainder(cycles, 1.0));
-        }
         for (std::size_t row = 0; row < height; ++row) {
-            const double cycles = signedFrequency(row, height) * shiftY / static_cast<double>(height);
-            const Complex phaseY = std::polar(1.0, -2.0 * pi * std::remainder(cycles, 1.0));
             for (std::size_t column = 0; column < width; ++column) {
-                apply(row * width + column, phaseY * rowPhase[column]);
+                const double turns = double(column) * parameters.l / width
+                    + double(row) * parameters.k / height;
+                apply(row * width + column, std::polar(1.0, -2.0 * pi * turns));
             }
         }
         return;
