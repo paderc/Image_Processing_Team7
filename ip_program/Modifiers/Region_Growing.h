@@ -18,7 +18,8 @@ public:
 	Kernel kernel;
 private:
 	CImg<unsigned char> as_orange(CImg<unsigned char>& grayscale, CImg<bool>& mask);
-	CImg<bool> mod_bw();
+	CImg<bool> apply_tolerance();
+	CImg<bool> mod_bw(CImg<bool> &im_bw);
 	void open_editor();
 };
 

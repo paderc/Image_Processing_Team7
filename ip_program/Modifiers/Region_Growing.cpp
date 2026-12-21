@@ -11,10 +11,18 @@ namespace {
 void Region_Growing::open_editor() {
 	const int w = image.width();
 	const int h = image.height();
+	CImg<bool> mask(w, h, 1, 1, 0);
 	CImg<unsigned char> result(w, h, 1, 1, 0);
-	CImgList<unsigned char> list(image, result);
+	CImgList<unsigned char> list(image, mask, result);
 	CImgDisplay display(list);
-
+	auto refresh = [&]() {
+		mask = apply_tolerance();
+		CImg<bool> orange = mod_bw(mask);
+		result = as_orange(image, orange);
+		list[1] = CImg<unsigned char>(mask) * 255;
+		list[2] = result;
+		display.display(list);
+		};
 	print_controls();
 	const int max_kernel = std::min(w, h);
 	auto update_title = [&]() {
@@ -34,27 +42,33 @@ void Region_Growing::open_editor() {
 			if (kernel_rect_size > 3) kernel_rect_size--;
 			kernel = Kernel(kernel_rect_size, 1);
 			update_title();
+			refresh();
 		}
 		else if (display.is_key2()) {
 			if (kernel_rect_size < max_kernel) kernel_rect_size++;
 			kernel = Kernel(kernel_rect_size, 1);
 			update_title();
+			refresh();
 		}
 		else if (display.is_key3()) {
 			if (radius_percent > 1) radius_percent--;
 			update_title();
+			refresh();
 		}
 		else if (display.is_key4()) {
 			if (radius_percent < 100) radius_percent++;
 			update_title();
+			refresh();
 		}
 		if (display.is_key5()) {
 			if (tolerance > 0) tolerance--;
 			update_title();
+			refresh();
 		}
 		else if (display.is_key6()) {
 			if (tolerance < 255) tolerance++;
 			update_title();
+			refresh();
 		}
 
 		// LMB
@@ -65,10 +79,7 @@ void Region_Growing::open_editor() {
 			if (mx > 0 && mx < w - 1 && my > 0 && my < h - 1) {
 				px = mx;
 				py = my;
-				CImg<bool> mask = mod_bw();
-				result = as_orange(image, mask) ;
-				list[1] = result;
-				display.display(list);
+				refresh();
 				std::cout << "Saved fill for (" << px << ", " << py << ")" << std::endl;
 			}
 		}
@@ -80,12 +91,10 @@ void Region_Growing::open_editor() {
 		}
 	}
 }
-CImg<bool> Region_Growing::mod_bw() {
+CImg<bool> Region_Growing::apply_tolerance() {
 	const int w = image.width(), h = image.height();
 	if (px < 0 || px >= w || py < 0 || py >= h)
 		throw std::runtime_error("Seed point is outside the image");
-
-	const Kernel flood_kernel(3, 1);
 
 	const bool is_gray = image.spectrum() == 1;
 	bool is_binary = is_gray;
@@ -100,13 +109,25 @@ CImg<bool> Region_Growing::mod_bw() {
 		temp = Morph::quantise_to_bw(image);
 	}
 	else {
+		const double max_d2 = std::pow(std::max(w, h) * radius_percent / 100.0, 2);
 		const CImg<unsigned char> gray(image);
 		const int seed_val = gray(px, py);
 		cimg_forXY(gray, x, y) {
-			if (std::abs(int(gray(x, y)) - seed_val) <= tolerance) temp(x, y) = true;
+			bool below_tolerance = std::abs(int(gray(x, y)) - seed_val) <= tolerance;
+			int dx = x - px, dy = y - py;
+			bool inside_radius = /*(dx * dx + dy * dy <= max_d2)*/true;
+			if (below_tolerance && inside_radius) {
+				temp(x, y) = true;
+			}
 		}
 	}
+	return temp;
+}
+CImg<bool> Region_Growing::mod_bw(CImg<bool>& im_bw) {
+	const int w = image.width(), h = image.height();
 
+	CImg<bool> temp = apply_tolerance();
+	const Kernel flood_kernel(3, 1);
 	const bool region_color = temp(px, py);
 
 	CImg<bool> out(w, h, 1, 1, false);
@@ -152,5 +173,6 @@ CImg<unsigned char> Region_Growing::as_orange(CImg<unsigned char> &grayscale, CI
 	return result;
 }
 void Region_Growing::modify_inherited() {
-	image = CImg<unsigned char>(mod_bw()) * 255;
+	CImg<bool> mask = apply_tolerance();
+	image = CImg<unsigned char>(mod_bw(mask)) * 255;
 }
